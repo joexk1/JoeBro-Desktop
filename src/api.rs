@@ -168,12 +168,15 @@ impl Api {
             stream_http: reqwest::blocking::Client::builder()
                 .default_headers(headers.clone())
                 .connect_timeout(std::time::Duration::from_secs(15))
+                .tcp_keepalive(std::time::Duration::from_secs(30))
                 .build()
                 .unwrap(),
             base: base.trim_end_matches('/').to_string(),
             http: reqwest::blocking::Client::builder()
                 .default_headers(headers)
-                .timeout(std::time::Duration::from_secs(120))
+                .connect_timeout(std::time::Duration::from_secs(15))
+                .tcp_keepalive(std::time::Duration::from_secs(30))
+                .timeout(std::time::Duration::from_secs(300))
                 .build()
                 .unwrap(),
         }
@@ -829,7 +832,7 @@ impl Api {
     }
 
     pub fn stop_stream(&self, sid: &str) -> R<Value> {
-        self.post_json(&format!("api/session/{sid}/stop"), json!({}))
+        self.chat_stop(sid)
     }
 }
 

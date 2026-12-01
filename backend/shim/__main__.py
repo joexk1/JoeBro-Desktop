@@ -60,6 +60,11 @@ def _watch_parent(pid):
         while True:
             time.sleep(2)
             if not _alive(pid):
+                try:
+                    import jb_core
+                    jb_core.mcp_close_all()
+                except Exception:
+                    pass
                 os._exit(0)
     threading.Thread(target=run, daemon=True).start()
 
@@ -84,7 +89,14 @@ def _add_shutdown(mod):
             if not self._guard():
                 return
             self.json({"ok": True})
-            threading.Thread(target=self.server.shutdown, daemon=True).start()
+            def _stop():
+                try:
+                    import jb_core
+                    jb_core.mcp_close_all()
+                except Exception:
+                    pass
+                self.server.shutdown()
+            threading.Thread(target=_stop, daemon=True).start()
             return
         return orig(self)
 

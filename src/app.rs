@@ -379,10 +379,10 @@ impl JoeBro {
         // and theme watcher responsive even when the user is not generating
         // pointer/keyboard events. Four idle frames/sec is cheap and avoids the
         // compositor treating a quiet window as stalled.
-        ctx.request_repaint_after(std::time::Duration::from_millis(250));
+        ctx.request_repaint_after(std::time::Duration::from_millis(2000));
         self.theme_poll -= ctx.input(|i| i.stable_dt);
         if self.theme_poll <= 0.0 {
-            self.theme_poll = 0.5;
+            self.theme_poll = 5.0;
             let (aero, dark) = theme::desktop_state(ctx_sys_dark(ctx));
             if aero != self.sh.aero || dark != self.sh.dark {
                 self.sh.aero = aero;

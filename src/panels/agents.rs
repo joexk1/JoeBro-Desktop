@@ -451,8 +451,8 @@ impl AgentsPanel {
                         if !run.messages.is_empty() {
                             ui.add_space(8.0);
                             widgets::eyebrow(ui, &p, "Transcript");
-                            for m in run.messages.iter().take(12) {
-                                let t: String = m.content.chars().take(600).collect();
+                            for m in run.messages.iter().take(100) {
+                                let t: String = m.content.chars().take(8000).collect();
                                 if m.role == "user" {
                                     widgets::card(ui, &p, 12.0, |ui| {
                                         ui.add(egui::Label::new(RichText::new(t).font(theme::jb(13.0, W::Regular)).color(p.ink)).selectable(true));

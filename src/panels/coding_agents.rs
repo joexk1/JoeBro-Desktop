@@ -36,10 +36,16 @@ pub fn same_message(feed: &str, sent: &str) -> bool {
     if a.is_empty() || b.is_empty() {
         return false;
     }
+    if a == b {
+        return true;
+    }
     let n = 80.min(a.chars().count()).min(b.chars().count());
+    if n < 24 {
+        return false;
+    }
     let pa: String = a.chars().take(n).collect();
     let pb: String = b.chars().take(n).collect();
-    a.contains(&pb) || b.starts_with(&pa)
+    a.starts_with(&pb) || b.starts_with(&pa)
 }
 
 /// Default model presets per harness, merged with server-reported options and the active model.

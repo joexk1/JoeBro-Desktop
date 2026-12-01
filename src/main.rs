@@ -35,6 +35,25 @@ mod widgets;
 
 use std::sync::Arc;
 
+fn prune_stale_cache() {
+    let base = dirs::cache_dir().unwrap_or_else(std::env::temp_dir).join("joebro");
+    let cutoff = std::time::SystemTime::now()
+        .checked_sub(std::time::Duration::from_secs(7 * 86_400))
+        .unwrap_or(std::time::SystemTime::UNIX_EPOCH);
+    for sub in ["document-edits", "html-previews"] {
+        if let Ok(entries) = std::fs::read_dir(base.join(sub)) {
+            for e in entries.flatten() {
+                if let Ok(meta) = e.metadata() {
+                    if meta.modified().map(|m| m < cutoff).unwrap_or(false) {
+                        let p = e.path();
+                        let _ = if meta.is_dir() { std::fs::remove_dir_all(p) } else { std::fs::remove_file(p) };
+                    }
+                }
+            }
+        }
+    }
+}
+
 fn main() -> eframe::Result<()> {
     #[cfg(feature = "snapshot")]
     {
@@ -47,6 +66,7 @@ fn main() -> eframe::Result<()> {
             return Ok(());
         }
     }
+    std::thread::spawn(prune_stale_cache);
     let base = config::server_url();
     let api = Arc::new(api::Api::new(&base));
 

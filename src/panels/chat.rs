@@ -212,6 +212,10 @@ impl ChatPanel {
         if sh.current_sid != self.sid {
             self.sid = sh.current_sid.clone();
             self.msgs.clear();
+            self.md = CommonMarkCache::default();
+            if !self.deferred_send {
+                self.files = Attachments::default();
+            }
             let kept_attachments = if self.deferred_send { std::mem::take(&mut self.attachments) } else { Vec::new() };
             self.attachments.clear();
             self.visible = PAGE;
@@ -1368,15 +1372,18 @@ impl ChatPanel {
                 },
             ),
             ("allow_web_search".into(), self.web.to_string()),
+            ("use_web".into(), self.web.to_string()),
             ("allow_bash".into(), self.term.to_string()),
             ("permission_mode".into(), PERMS[self.perm_idx].0.into()),
-            ("thinking".into(), self.think.to_string()),
             ("model".into(), m),
             ("endpoint_id".into(), eid),
             ("endpoint_url".into(), eurl),
             ("ask_permission".into(), ask.to_string()),
             ("active_doc_id".into(), active),
         ];
+        if !self.think {
+            fields.push(("thinking".into(), "false".into()));
+        }
         fields.push(("device".into(), crate::config::device_id()));
         // Settings → Documents → tool-use limit (0 / unset = unlimited), agent turns only.
         let max_tools = sh.prefs.get("max_tool_calls").and_then(|v| v.as_i64()).unwrap_or(0);

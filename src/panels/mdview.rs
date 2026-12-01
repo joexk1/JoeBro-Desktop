@@ -98,12 +98,18 @@ fn split(src: &str) -> Vec<Seg> {
 }
 
 fn fetch(api: &crate::api::Api, url: &str) -> R<egui::ColorImage> {
+    static EXT_CLIENT: std::sync::OnceLock<Result<reqwest::blocking::Client, String>> = std::sync::OnceLock::new();
     let bytes = if url.starts_with("http://") || url.starts_with("https://") {
-        let client = reqwest::blocking::Client::builder()
-            .timeout(std::time::Duration::from_secs(20))
-            .user_agent("JoeBro")
-            .build()
-            .map_err(|e| e.to_string())?;
+        let client = EXT_CLIENT
+            .get_or_init(|| {
+                reqwest::blocking::Client::builder()
+                    .timeout(std::time::Duration::from_secs(20))
+                    .user_agent("JoeBro")
+                    .build()
+                    .map_err(|e| e.to_string())
+            })
+            .as_ref()
+            .map_err(Clone::clone)?;
         let resp = client.get(url).send().map_err(|e| e.to_string())?;
         if !resp.status().is_success() {
             return Err(format!("HTTP {}", resp.status().as_u16()));
@@ -222,6 +228,9 @@ impl MdView {
     fn image(&mut self, ui: &mut Ui, sh: &Shared, alt: &str, url: &str) {
         let p = sh.palette;
         if !self.imgs.contains_key(url) {
+            if self.imgs.len() >= 64 {
+                self.imgs.retain(|_, v| matches!(v, Img::Loading(_)));
+            }
             let u = url.to_string();
             self.imgs.insert(url.to_string(), Img::Loading(sh.spawn(move |api| fetch(api, &u))));
         }
